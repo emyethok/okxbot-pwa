@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#000000">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="description" content="OkxBot - Personal AI Assistant">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <title>OkxBot 🦞</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #000000;
+            color: #ffffff;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Header */
+        .header {
+            background: #111111;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid #222;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .header-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #ff4444, #cc0000);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .header-info h1 {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .header-info span {
+            font-size: 12px;
+            color: #4CAF50;
+        }
+
+        .header-actions {
+            margin-left: auto;
+            display: flex;
+            gap: 12px;
+        }
+
+        .header-actions button {
+            background: none;
+            border: none;
+            color: #888;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        /* Chat Area */
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            scroll-behavior: smooth;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 10px 14px;
+            border-radius: 18px;
+            font-size: 15px;
+            line-height: 1.4;
+            word-wrap: break-word;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.bot {
+            background: #1a1a1a;
+            color: #fff;
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+
+        .message.user {
+            background: #cc0000;
+            color: #fff;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message .time {
+            font-size: 11px;
+            color: rgba(255,255,255,0.5);
+            margin-top: 4px;
+            text-align: right;
+        }
+
+        .typing-indicator {
+            align-self: flex-start;
+            padding: 12px 16px;
+            background: #1a1a1a;
+            border-radius: 18px;
+            display: none;
+        }
+
+        .typing-indicator span {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #555;
+            border-radius: 50%;
+            margin: 0 2px;
+            animation: bounce 1.4s infinite;
+        }
+
+        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes bounce {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-8px); }
+        }
+
+        /* Welcome Screen */
+        .welcome {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            padding: 32px;
+        }
+
+        .welcome-logo {
+            font-size: 64px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .welcome h2 {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .welcome p {
+            color: #888;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .quick-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 12px;
+        }
+
+        .quick-btn {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quick-btn:hover {
+            background: #cc0000;
+            border-color: #cc0000;
+        }
+
+        /* Input Area */
+        .input-container {
+            background: #111;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-top: 1px solid #222;
+        }
+
+        .input-container input {
+            flex: 1;
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 24px;
+            padding: 10px 16px;
+            color: #fff;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .input-container input:focus {
+            border-color: #cc0000;
+        }
+
+        .input-container input::placeholder {
+            color: #555;
+        }
+
+        .send-btn {
+            width: 40px;
+            height: 40px;
+            background: #cc0000;
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .send-btn:hover {
+            background: #ff4444;
+            transform: scale(1.05);
+        }
+
+        .send-btn:disabled {
+            background: #333;
+            cursor: not-allowed;
+        }
+
+        /* Scrollbar */
+        .chat-container::-webkit-scrollbar {
+            width: 4px;
+        }
+        .chat-container::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 4px;
+        }
+
+        /* Install Banner */
+        .install-banner {
+            background: linear-gradient(135deg, #cc0000, #880000);
+            padding: 12px 16px;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 14px;
+        }
+
+        .install-banner button {
+            background: #fff;
+            color: #cc0000;
+            border: none;
+            padding: 6px 16px;
+            border-radius: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .install-banner .close-banner {
+            background: none;
+            color: #fff;
+            font-size: 18px;
+            padding: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Install Banner -->
+    <div class="install-banner" id="installBanner">
+        <span>📱 Install OkxBot di HP kamu!</span>
+        <div>
+            <button onclick="installApp()">Install</button>
+            <button class="close-banner" onclick="closeBanner()">✕</button>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <div class="header">
+        <div class="header-avatar">🦞</div>
+        <div class="header-info">
+            <h1>OkxBot</h1>
+            <span id="statusText">● Online</span>
+        </div>
+        <div class="header-actions">
+            <button onclick="clearChat()" title="Clear chat">🗑️</button>
+            <button onclick="openTelegram()" title="Open in Telegram">✈️</button>
+        </div>
+    </div>
+
+    <!-- Chat -->
+    <div class="chat-container" id="chatContainer">
+        <!-- Welcome screen -->
+        <div class="welcome" id="welcomeScreen">
+            <div class="welcome-logo">🦞</div>
+            <h2>OkxBot</h2>
+            <p>Personal AI Assistant<br>Powered by Claude Opus 4.6</p>
+            <div class="quick-actions">
+                <button class="quick-btn" onclick="sendQuick('Halo OkxBot!')">👋 Sapa</button>
+                <button class="quick-btn" onclick="sendQuick('Cek harga Bitcoin')">💰 Harga BTC</button>
+                <button class="quick-btn" onclick="sendQuick('Berita crypto hari ini')">📰 Berita</button>
+                <button class="quick-btn" onclick="sendQuick('Bantu edit gambar')">🖼️ Edit Gambar</button>
+            </div>
+        </div>
+
+        <!-- Typing indicator -->
+        <div class="typing-indicator" id="typingIndicator">
+            <span></span><span></span><span></span>
+        </div>
+    </div>
+
+    <!-- Input -->
+    <div class="input-container">
+        <input type="text" id="messageInput" placeholder="Ketik pesan..." 
+               onkeypress="if(event.key==='Enter')sendMessage()">
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()">➤</button>
+    </div>
+
+    <script>
+        const TELEGRAM_BOT_URL = 'https://t.me/OkxBot'; // Ganti dengan username bot kamu
+        const chatContainer = document.getElementById('chatContainer');
+        const messageInput = document.getElementById('messageInput');
+        const welcomeScreen = document.getElementById('welcomeScreen');
+        const typingIndicator = document.getElementById('typingIndicator');
+        let messages = JSON.parse(localStorage.getItem('okxbot_messages') || '[]');
+        let deferredPrompt;
+
+        // Load saved messages
+        if (messages.length > 0) {
+            welcomeScreen.style.display = 'none';
+            messages.forEach(msg => addMessageToDOM(msg.text, msg.type, msg.time, false));
+        }
+
+        function getTime() {
+            return new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function addMessageToDOM(text, type, time, save = true) {
+            if (welcomeScreen) welcomeScreen.style.display = 'none';
+            
+            const div = document.createElement('div');
+            div.className = `message ${type}`;
+            div.innerHTML = `${text}<div class="time">${time}</div>`;
+            chatContainer.insertBefore(div, typingIndicator);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+
+            if (save) {
+                messages.push({ text, type, time });
+                localStorage.setItem('okxbot_messages', JSON.stringify(messages));
+            }
+        }
+
+        function sendMessage() {
+            const text = messageInput.value.trim();
+            if (!text) return;
+
+            addMessageToDOM(text, 'user', getTime());
+            messageInput.value = '';
+
+            // Show typing
+            typingIndicator.style.display = 'block';
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+
+            // Simulate bot response (redirects to Telegram)
+            setTimeout(() => {
+                typingIndicator.style.display = 'none';
+                
+                const responses = getBotResponse(text);
+                addMessageToDOM(responses, 'bot', getTime());
+            }, 1000 + Math.random() * 1500);
+        }
+
+        function getBotResponse(text) {
+            const lower = text.toLowerCase();
+            
+            if (lower.includes('halo') || lower.includes('hi') || lower.includes('hey')) {
+                return 'Halo Emye! 👋 Ada yang bisa saya bantu?<br><br>💡 <i>Untuk fitur lengkap, chat saya di <a href="' + TELEGRAM_BOT_URL + '" style="color:#ff6666">Telegram</a></i>';
+            }
+            if (lower.includes('bitcoin') || lower.includes('btc') || lower.includes('crypto')) {
+                return '💰 Untuk info crypto real-time, saya perlu koneksi ke Telegram bot.<br><br>👉 <a href="' + TELEGRAM_BOT_URL + '" style="color:#ff6666">Chat di Telegram</a> untuk fitur lengkap!';
+            }
+            if (lower.includes('gambar') || lower.includes('edit') || lower.includes('foto')) {
+                return '🖼️ Kirim gambar kamu ke saya di Telegram dan saya bisa edit!<br><br>👉 <a href="' + TELEGRAM_BOT_URL + '" style="color:#ff6666">Buka Telegram</a>';
+            }
+            if (lower.includes('berita') || lower.includes('news')) {
+                return '📰 Untuk berita terbaru, chat saya langsung di Telegram ya!<br><br>👉 <a href="' + TELEGRAM_BOT_URL + '" style="color:#ff6666">Chat di Telegram</a>';
+            }
+            
+            return 'Terima kasih! 😊 Untuk respons AI penuh, silakan chat saya di Telegram:<br><br>👉 <a href="' + TELEGRAM_BOT_URL + '" style="color:#ff6666">Buka OkxBot di Telegram</a><br><br>Di sana saya bisa:<br>• 🤖 Jawab pertanyaan apapun<br>• 🖼️ Edit gambar<br>• 📚 Cari informasi<br>• 🗣️ Balas pakai suara';
+        }
+
+        function sendQuick(text) {
+            messageInput.value = text;
+            sendMessage();
+        }
+
+        function clearChat() {
+            if (confirm('Hapus semua chat?')) {
+                messages = [];
+                localStorage.removeItem('okxbot_messages');
+                document.querySelectorAll('.message').forEach(m => m.remove());
+                if (welcomeScreen) welcomeScreen.style.display = 'flex';
+            }
+        }
+
+        function openTelegram() {
+            window.open(TELEGRAM_BOT_URL, '_blank');
+        }
+
+        // PWA Install
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            document.getElementById('installBanner').style.display = 'flex';
+        });
+
+        function installApp() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then(() => {
+                    deferredPrompt = null;
+                    document.getElementById('installBanner').style.display = 'none';
+                });
+            }
+        }
+
+        function closeBanner() {
+            document.getElementById('installBanner').style.display = 'none';
+        }
+
+        // Service Worker
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js');
+        }
+    </script>
+</body>
+</html>
